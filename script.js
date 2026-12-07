@@ -25,13 +25,12 @@ const hook = new Image(); hook.src = "hook.png";
 // facesRight: true — если на картинке рыба смотрит вправо, false — если влево
 const FishTypes = [
     { img: fish1, direction: 1, bonus: 20, speed: 2, width: 90, height: 60, facesRight: true },
-    { img: fish2, direction: 1, bonus: 10, speed: 1.5, width: 90, height: 60, facesRight: false }, // Исправлено: плывет направо, голова слева
-    { img: fish3, direction: -1, bonus: -30, speed: 3, width: 90, height: 60, facesRight: true },
+    { img: fish2, direction: 1, bonus: 10, speed: 1.5, width: 90, height: 60, facesRight: false }, 
+    { img: fish3, direction: -1, bonus: -30, speed: 3, width: 90, height: 60, facesRight: false }, // Исправлено nemo
     { img: fish4, direction: 1, bonus: -50, speed: 3, width: 280, height: 190, facesRight: true },
-    { img: fish5, direction: -1, bonus: 50, speed: 4, width: 90, height: 60, facesRight: true },
+    { img: fish5, direction: -1, bonus: 50, speed: 4, width: 90, height: 60, facesRight: false }, // Исправлено goldfish
     { img: fish6, direction: 1, bonus: 40, speed: 3, width: 450, height: 150, facesRight: true }
 ];
-
 
 // Переменные игры
 let Total = 0;
