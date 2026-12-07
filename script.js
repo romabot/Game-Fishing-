@@ -22,45 +22,53 @@ const fish6 = new Image(); fish6.src = "squid.png";
 const hook = new Image(); hook.src = "hook.png";
 
 // Шаблоны рыб
+// facesRight: true — если на картинке рыба смотрит вправо, false — если влево
 const FishTypes = [
-    { img: fish1, direction: 1, bonus: 20, speed: 2, width: 90, height: 60 },
-    { img: fish2, direction: -1, bonus: 10, speed: 1, width: 90, height: 60 },
-    { img: fish3, direction: -1, bonus: -30, speed: 3, width: 90, height: 60 },
-    { img: fish4, direction: 1, bonus: -50, speed: 3, width: 280, height: 190 },
-    { img: fish5, direction: -1, bonus: 50, speed: 4, width: 90, height: 60 },
-    { img: fish6, direction: 1, bonus: 40, speed: 3, width: 450, height: 150 }
+    { img: fish1, direction: 1, bonus: 20, speed: 2, width: 90, height: 60, facesRight: true },
+    { img: fish2, direction: 1, bonus: 10, speed: 1.5, width: 90, height: 60, facesRight: false }, // Исправлено: плывет направо, голова слева
+    { img: fish3, direction: -1, bonus: -30, speed: 3, width: 90, height: 60, facesRight: true },
+    { img: fish4, direction: 1, bonus: -50, speed: 3, width: 280, height: 190, facesRight: true },
+    { img: fish5, direction: -1, bonus: 50, speed: 4, width: 90, height: 60, facesRight: true },
+    { img: fish6, direction: 1, bonus: 40, speed: 3, width: 450, height: 150, facesRight: true }
 ];
 
 // Переменные игры
 let Total = 0;
-let time = 12.0; // 12 секунд
-let hh = 300;    // Позиция крючка по Y
+let time = 120.0; // Время игры: 120 секунд (2 минуты)
+let hh = 300;     // Позиция крючка по Y
 let isPlaying = false;
 let lastTime = 0;
 let spawnTimer = 0;
 
-let f = new Array(4); // Слоты для 4-х активных рыб
-let floatingTexts = []; // Всплывающий текст (+20, -50)
+let MAX_FISH = 6; // Увеличили количество рыб на экране
+let f = new Array(MAX_FISH); 
+let floatingTexts = []; 
 
 // Управление
 document.addEventListener('keydown', (e) => {
     if (!isPlaying) return;
-    // Ускоренное и плавное управление
     if (e.code === 'KeyZ' && hh < 675) hh += 10;
     if (e.code === 'KeyW' && hh >= 280) hh -= 10;
 });
 
+// Форматирование времени (120.0 -> 02:00)
+function formatTime(seconds) {
+    let m = Math.floor(seconds / 60);
+    let s = Math.floor(seconds % 60);
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+}
+
 // Старт игры
 function startGame() {
     Total = 0;
-    time = 12.0;
+    time = 120.0;
     hh = 300;
     isPlaying = true;
-    f = new Array(4);
+    f = new Array(MAX_FISH);
     floatingTexts = [];
     
     scoreVal.innerText = "0";
-    timeVal.innerText = "12.0";
+    timeVal.innerText = formatTime(time);
     
     startScreen.classList.add('hidden');
     endScreen.classList.add('hidden');
@@ -78,17 +86,18 @@ function endGame() {
 
 // Спавн рыб
 function spawnFish() {
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < MAX_FISH; i++) {
         if (!f[i]) {
             let k = Math.floor(Math.random() * FishTypes.length);
             
-            // ВАЖНО: Клонируем объект, чтобы все рыбы не летали кучей
+            // Клонируем объект
             let newFish = Object.assign({}, FishTypes[k]); 
             
-            newFish.PosX = newFish.direction === -1 ? 1500 : 100;
-            newFish.PosY = 270 + (i % 4) * 120;
+            newFish.PosX = newFish.direction === -1 ? 1600 : 0;
+            // Распределяем рыб по высоте (6 слотов)
+            newFish.PosY = 230 + (i % MAX_FISH) * 80;
             
-            if (k === 3 || k === 5) newFish.PosY -= 40;
+            if (k === 3 || k === 5) newFish.PosY -= 30;
             
             f[i] = newFish;
         }
@@ -104,14 +113,14 @@ function addFloatingText(x, y, text, color) {
 function gameLoop(now) {
     if (!isPlaying) return;
 
-    let dt = (now - lastTime) / 1000; // Время в секундах
+    let dt = (now - lastTime) / 1000;
     lastTime = now;
 
     // Таймер
     if (time > 0) {
         time -= dt;
         if (time < 0) time = 0;
-        timeVal.innerText = time.toFixed(1);
+        timeVal.innerText = formatTime(time);
     } else {
         endGame();
         return;
@@ -129,18 +138,18 @@ function gameLoop(now) {
     }
 
     // Логика и отрисовка рыб
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < MAX_FISH; i++) {
         if (!f[i]) continue;
 
         let fish = f[i];
-        
-        // Движение (нормализовано к 60 FPS)
         fish.PosX += fish.speed * fish.direction * (dt * 60);
 
-        // Отрисовка
+        // Отрисовка с учетом направления картинки
         ctx.save();
-        if (fish.direction === -1) {
-            // Отражаем рыбу по горизонтали, если она плывет влево
+        // Если рыба плывет влево, а картинка смотрит вправо (и наоборот) - отражаем
+        let shouldFlip = (fish.direction === -1 && fish.facesRight) || (fish.direction === 1 && !fish.facesRight);
+        
+        if (shouldFlip) {
             ctx.translate(fish.PosX + fish.width, fish.PosY);
             ctx.scale(-1, 1);
             ctx.drawImage(fish.img, 0, 0, fish.width, fish.height);
@@ -149,7 +158,7 @@ function gameLoop(now) {
         }
         ctx.restore();
 
-        // Коллизия (Крючок: X=650, Y=hh, W=30, H=30)
+        // Коллизия
         let hookX = 650;
         let hookW = 30;
         let hookH = 30;
@@ -159,27 +168,23 @@ function gameLoop(now) {
             hh < fish.PosY + fish.height && 
             hh + hookH > fish.PosY) {
             
-            // Поимка!
             Total += fish.bonus;
             scoreVal.innerText = Total;
             
-            // Визуальный фидбек
             let color = fish.bonus > 0 ? "#4ade80" : "#ef4444";
             addFloatingText(hookX, hh, (fish.bonus > 0 ? "+" : "") + fish.bonus, color);
 
-            // Красная вспышка при штрафе
             if (fish.bonus < 0) {
                 flash.style.opacity = "1";
                 setTimeout(() => flash.style.opacity = "0", 150);
             }
 
-            // Удаляем рыбу
             f[i] = null;
             continue;
         }
 
-        // Удаление уплывших рыб
-        if (fish.PosX < -500 || fish.PosX > 2000) {
+        // Удаление
+        if (fish.PosX < -500 || fish.PosX > 2100) {
             f[i] = null;
         }
     }
@@ -199,7 +204,7 @@ function gameLoop(now) {
     for (let i = floatingTexts.length - 1; i >= 0; i--) {
         let ft = floatingTexts[i];
         ft.alpha -= dt * 1.5;
-        ft.yOffset -= dt * 80; // Летит вверх
+        ft.yOffset -= dt * 80;
         
         if (ft.alpha <= 0) {
             floatingTexts.splice(i, 1);
@@ -224,7 +229,8 @@ function gameLoop(now) {
 btnStart.addEventListener('click', startGame);
 btnRestart.addEventListener('click', startGame);
 
-// Первичная отрисовка фона под экраном старта
+// Первичная отрисовка
 bg.onload = () => {
     ctx.drawImage(bg, 0, 0, cvs.width, cvs.height);
 };
+
