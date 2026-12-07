@@ -1,17 +1,44 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Морская Рыбалка</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Подключаем шрифт -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 </head>
-
 <body>
-<div id="id_start">new Game</div>
-<canvas id="canvas" width="1600" height="800"></canvas>
-<p id="demo"></p>
-<script src = "script.js">
-</script>
-</body>
 
+    <div class="game-container">
+        <!-- Игровое поле -->
+        <canvas id="canvas" width="1600" height="800"></canvas>
+
+        <!-- Красная вспышка при поимке плохой рыбы -->
+        <div id="flash"></div>
+
+        <!-- Интерфейс (Очки и Таймер) -->
+        <div class="hud">
+            <div class="hud-box score-box">Очки: <span id="score-val">0</span></div>
+            <div class="hud-box time-box">Время: <span id="time-val">12.0</span>с</div>
+        </div>
+
+        <!-- Экран старта -->
+        <div id="start-screen" class="screen">
+            <h1>Морская Рыбалка</h1>
+            <p>Ловите золотых рыбок, кальмаров и полезных рыб.<br>Остерегайтесь акул и рыбок Немо!</p>
+            <p class="controls-text">Управление крючком: <b>W</b> (вверх) и <b>Z</b> (вниз)</p>
+            <button id="btn-start">Играть</button>
+        </div>
+
+        <!-- Экран окончания игры -->
+        <div id="end-screen" class="screen hidden">
+            <h1>Время вышло!</h1>
+            <p>Ваш итоговый счёт: <br><span id="final-score">0</span></p>
+            <button id="btn-restart">Играть снова</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
 </html>
