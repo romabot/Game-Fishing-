@@ -40,7 +40,7 @@ let isPlaying = false;
 let lastTime = 0;
 let spawnTimer = 0;
 
-let MAX_FISH = 6; // Увеличили количество рыб на экране
+let MAX_FISH = 6; 
 let f = new Array(MAX_FISH); 
 let floatingTexts = []; 
 
@@ -233,4 +233,5 @@ btnRestart.addEventListener('click', startGame);
 bg.onload = () => {
     ctx.drawImage(bg, 0, 0, cvs.width, cvs.height);
 };
+
 
