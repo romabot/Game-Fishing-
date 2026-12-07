@@ -32,6 +32,7 @@ const FishTypes = [
     { img: fish6, direction: 1, bonus: 40, speed: 3, width: 450, height: 150, facesRight: true }
 ];
 
+
 // Переменные игры
 let Total = 0;
 let time = 120.0; // Время игры: 120 секунд (2 минуты)
